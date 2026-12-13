@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gym</title>
+<meta name="theme-color" content="#0E1013">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#0E1013;--card:#181B20;--card2:#232830;--line:#262A31;--line2:#2E343D;--ink:#F2F4F7;--mut:#9AA3AE;--mut2:#C3C9D1;--acc:#C8F25A;--warn:#F2A65A;--red:#FF7A7A}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+.pad{padding:calc(16px + env(safe-area-inset-top)) 18px 18px}
+.top{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid #1E2228;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
+.top .t{flex:1}.top b{display:block;font-size:20px;font-weight:700;line-height:1.2}.top span{font-size:13px;color:var(--mut)}
+.ib{flex:none;width:44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);display:grid;place-items:center}
+.ib svg{width:20px;height:20px}
+.ib.acc{color:var(--acc)}
+h1{margin:0 0 4px;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.4px}
+.sub{font-size:13px;color:var(--mut);font-weight:500}
+.lbl{font-size:12px;color:var(--mut);font-weight:700;letter-spacing:.6px;margin:18px 0 8px;text-transform:uppercase}
+.col{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1}
+.btn{background:var(--acc);color:#0E1013;border:0;border-radius:14px;padding:14px 16px;min-height:48px;font-weight:700;font-size:16px}
+.btn.w{width:100%}
+.btn.sm{padding:10px 14px;min-height:44px;font-size:14px;border-radius:12px}
+.btn.gh{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn.dash{background:transparent;color:var(--mut2);border:1.5px dashed #3A404A;font-weight:500;font-size:15px}
+.btn[disabled]{opacity:.45}
+.inp{width:100%;background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:12px;color:var(--ink);font-size:16px}
+.inp::placeholder{color:#6F7884}
+label.f{display:block;font-size:13px;color:var(--mut);font-weight:500;margin:12px 0 6px}
+.day{width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;color:var(--ink)}
+.lt{flex:none;width:48px;height:48px;border-radius:14px;background:var(--acc);color:#0E1013;display:grid;place-items:center;font-weight:800;font-size:20px}
+.day b{display:block;font-size:18px}.day span{font-size:13px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.tiles b{display:block;font-size:17px}.tiles span{font-size:11px;color:var(--mut)}
+.ex{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:64px;touch-action:pan-y}
+.ex.drag{border-color:var(--acc);box-shadow:0 10px 28px #000a;position:relative;z-index:3}
+.ex .open{flex:1;background:none;border:0;text-align:left;display:flex;align-items:center;gap:12px;padding:12px 0 12px 12px;color:var(--ink)}
+.ex .nm{font-size:15px;font-weight:600}
+.ex .s{font-size:13px;color:var(--mut)}
+.ex .s.ok{color:var(--acc)}.ex .s.sk{color:var(--warn)}
+.bd{flex:none;width:32px;height:32px;border-radius:10px;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--card2);color:var(--mut2)}
+.bd.on{background:var(--acc);color:#0E1013;border-color:var(--acc)}
+.grip{flex:none;width:46px;background:none;border:0;color:#7D8692;display:grid;place-items:center;touch-action:none;cursor:grab}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:var(--card);color:var(--mut2);border-radius:999px;padding:8px 14px;min-height:38px;font-size:14px;font-weight:600}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#0E1013}
+.tag{display:inline-flex;align-items:center;gap:8px;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--mut2)}
+.tag.acc{background:#1D2A12;border-color:#3B4A1F;color:var(--acc)}
+.tag i{font-style:normal;width:24px;height:24px;border-radius:7px;background:var(--acc);color:#0E1013;display:grid;place-items:center;font-weight:800;margin-left:-4px}
+.wt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wt .v{display:flex;align-items:baseline;gap:4px}
+.wt input{width:96px;text-align:center;background:none;border:0;border-bottom:1px dashed #3A404A;font-size:30px;font-weight:800;color:var(--ink);padding:0}
+.reps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.reps button,.step{height:46px;border-radius:12px;background:var(--card2);border:1px solid var(--line2);color:var(--ink);font-size:17px;font-weight:700}
+.step{width:46px;font-size:22px}
+.timer{display:flex;align-items:center;gap:12px;background:var(--acc);color:#0E1013;border-radius:16px;padding:12px 14px}
+.timer b{font-size:26px;font-weight:800;line-height:1}
+.timer button{border:0;border-radius:10px;padding:10px 12px;min-height:44px;font-weight:800;font-size:14px}
+.set{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px}
+.set .n{width:44px;font-size:13px;color:var(--mut)}.set b{flex:1;font-size:16px}
+.x{width:40px;height:40px;border:0;background:none;color:var(--mut);border-radius:10px;font-size:18px}
+.pr{background:var(--acc);color:#0E1013;font-size:11px;font-weight:800;border-radius:6px;padding:3px 6px}
+.op{background:var(--card2);border:1px solid var(--line2);color:var(--mut2);font-size:12px;font-weight:600;border-radius:8px;padding:3px 8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpi span{display:block;font-size:12px;color:var(--mut)}.kpi b{display:block;font-size:22px;color:var(--acc);font-weight:800}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border-radius:10px;padding:9px 0;min-height:38px;font-size:13px;font-weight:700;background:var(--card2);color:var(--mut2);border:1px solid var(--line2)}
+.seg button.on{background:var(--acc);color:#0E1013;border-color:var(--acc)}
+svg.ch{display:block;width:100%;height:auto}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:4px}
+.hist{display:flex;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid #1E2228}
+.hist .d{width:56px;flex:none;font-size:13px;color:var(--mut)}
+.hist b{display:block;font-size:15px}.hist span{font-size:12px;color:var(--mut)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-left:6px;vertical-align:middle}
+.sf{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:block}
+.sf span{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.sf div{display:flex;align-items:baseline;gap:4px}
+.sf input{width:100%;background:none;border:0;padding:2px 0;font-size:20px;font-weight:700;color:var(--ink);outline:none}
+.sf input::placeholder{color:#5C646F}
+.sf small{color:var(--mut);font-size:12px}
+.set-list{background:var(--card);border:1px solid var(--line);border-radius:16px}
+.set-list>*{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line)}
+.set-list>*:last-child{border-bottom:0}
+.set-list button.link{background:none;border:0;color:var(--acc);font-weight:600;text-align:left;width:100%}
+.warnbox{background:#2A1F12;border:1px solid #5A3B12;color:#F7C58A;border-radius:14px;padding:12px 14px;font-size:14px}
+.muted{color:var(--mut);font-size:13px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg);border-top:1px solid #1E2228;display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;min-height:52px;font-size:11px;font-weight:700;color:#8A939E;display:grid;justify-items:center;gap:3px}
+nav button.on{color:var(--acc)}
+nav svg{width:22px;height:22px}
+#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#F2F4F7;color:#0E1013;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;max-width:90vw;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+#toast.on{opacity:1}
+</style>
+</head><body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ================= storage ================= */
+const KEY = 'gym-v1';
+const DEF = {ex: [], ses: [], mac: [], plans: {}, days: [], rest: 120, url: '', secret: '', lastPush: '', lastImport: '', conflicts: []};
+let S;
+try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = Object.assign({}, DEF); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save on this phone'); } };
+if (!S.days.length) { S.days = ['Anterior', 'Posterior']; S.days.forEach(d => S.plans[d] = S.plans[d] || []); }
+
+/* ================= ui state (not saved) ================= */
+const U = {scr: 'home', back: 'home', day: null, date: today(), cur: null, w: 20, sets: [], note: '', skip: false, skipOpen: false,
+  det: null, metric: '1rm', smetric: 'w', picker: false, sdate: today(), q: '', timerEnd: 0, busy: false};
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const fd = iso => { if (!iso) return '—'; const p = iso.split('-'); return (+p[2]) + ' ' + MON[+p[1] - 1]; };
+const fdl = iso => { const p = iso.split('-').map(Number); const d = new Date(p[0], p[1] - 1, p[2]); return WD[d.getDay()] + ', ' + p[2] + ' ' + MON[p[1] - 1]; };
+const num = v => { const n = typeof v === 'number' ? v : parseFloat(String(v).replace(/,/g, '')); return isFinite(n) ? n : null; };
+const nf = n => String(Math.round(n * 100) / 100);
+const ordn = n => { const v = n % 100; return n + (v >= 11 && v <= 13 ? 'th' : ({1: 'st', 2: 'nd', 3: 'rd'}[n % 10] || 'th')); };
+const rn = r => typeof r === 'string' ? Math.min.apply(null, r.split(':').map(Number)) : r;
+const orm = (w, r) => w * (1 + rn(r) / 30);
+let tt; function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), ms || 2600); }
+const exById = id => S.ex.find(e => e.id === id);
+const sesOf = id => S.ses.filter(s => s.ex === id).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+const lastWith = id => { const l = sesOf(id).filter(s => s.sets.length); return l[l.length - 1] || null; };
+const I = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>',
+  chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA3AE" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg>',
+  grip: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
+  sheet: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C8F25A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>',
+  clock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>'
+};
+
+/* ================= sheet cell text (your format) ================= */
+// [[20,8],[20,6]] + order 1 + note -> "20x8,6 (1) (note)"
+function setsText(sets) {
+  const parts = []; let lw = null;
+  sets.forEach(([w, r]) => { if (w === lw) parts[parts.length - 1] += ',' + r; else { parts.push(nf(w) + 'x' + r); lw = w; } });
+  return parts.join(', ');
+}
+function cellText(s) {
+  if (s.skip) return 'Skipped' + (s.note ? ' ' + s.note : '');
+  let t = setsText(s.sets);
+  if (s.ord) t += ' (' + s.ord + ')';
+  if (s.note) t += ' (' + s.note + ')';
+  return t;
+}
+// For the app's own screens: "20 × 8, 6"
+function setsShow(sets) {
+  const parts = []; let lw = null;
+  sets.forEach(([w, r]) => { if (w === lw) parts[parts.length - 1] += ', ' + r; else { parts.push((w === 0 ? 'BW' : nf(w)) + ' × ' + r); lw = w; } });
+  return parts.join(', ');
+}
+// "20x8,6 (1) (note)" -> {sets, ord, note, skip}
+function parseCell(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s || s === '-' || s === '—') return null;
+  let ord = null; const notes = [];
+  (s.match(/\(([^)]*)\)/g) || []).forEach(p => { const x = p.slice(1, -1).trim(); if (/^\d+$/.test(x) && ord === null) ord = +x; else if (x) notes.push(x); });
+  const body = s.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  const sets = []; let w = null, ok = true;
+  if (/^\d/.test(body)) {
+    body.split(/[,\s]+/).forEach(t => {
+      if (!t) return;
+      let m = t.match(/^(\d+(?:\.\d+)?)[x×X](\d+(?:\.\d+)?(?::\d+(?:\.\d+)?)?)$/);
+      if (m) { w = +m[1]; sets.push([w, m[2].includes(':') ? m[2] : +m[2]]); return; }
+      m = t.match(/^(\d+(?:\.\d+)?(?::\d+(?:\.\d+)?)?)$/);
+      if (m && w !== null) { sets.push([w, m[1].includes(':') ? m[1] : +m[1]]); return; }
+      ok = false;
+    });
+    if (!ok) { if (sets.length) notes.unshift('written as ' + body); else notes.unshift(body); }
+  } else if (body) notes.unshift(body);
+  const skip = !sets.length && /skip|rest|recover|travel/i.test(s);
+  return {sets: ok || sets.length ? sets : [], ord, note: notes.join('; '), skip};
+}
+
+/* ================= analysis ================= */
+function analyse(id) {
+  const rows = sesOf(id).filter(s => s.sets.length).map(s => {
+    const one = Math.max.apply(null, s.sets.map(([w, r]) => orm(w, r)));
+    const top = Math.max.apply(null, s.sets.map(([w]) => w));
+    const vol = s.sets.reduce((a, [w, r]) => a + w * rn(r), 0);
+    return {s, d: s.d, one, top, vol};
+  });
+  const A = {rows, best1: 0, d1: '', bw: -1, bwr: 0, dw: '', bset: '—', ds: '', bsc: -1, bvol: 0, dv: ''};
+  rows.forEach(r => {
+    r.s.sets.forEach(([w, rr]) => { const n = rn(rr); if (w > A.bw || (w === A.bw && n > A.bwr)) { A.bw = w; A.bwr = n; A.dw = r.d; } if (w * n > A.bsc) { A.bsc = w * n; A.bset = (w === 0 ? 'BW' : nf(w)) + ' × ' + rr; A.ds = r.d; } });
+    if (r.one > A.best1) { A.best1 = r.one; A.d1 = r.d; }
+    if (r.vol > A.bvol) { A.bvol = r.vol; A.dv = r.d; }
+  });
+  return A;
+}
+function chart(vals, W, H, pad, big) {
+  if (!vals.length) return '';
+  const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), rg = mx - mn || 1;
+  const pts = vals.map((v, i) => [pad + i * (W - 2 * pad) / Math.max(vals.length - 1, 1), H - pad - (v - mn) / rg * (H - 2 * pad)].map(x => Math.round(x * 10) / 10));
+  let g = '';
+  if (big) g += [pad, H / 2, H - pad].map(y => `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="#262A31"/>`).join('');
+  g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#C8F25A" stroke-width="${big ? 2.5 : 2}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  if (big) g += pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${vals[i] === mx ? 5 : pts.length > 20 ? 1.6 : 3.5}" fill="${vals[i] === mx ? '#C8F25A' : '#181B20'}" stroke="#C8F25A" stroke-width="2"/>`).join('');
+  return `<svg class="ch" viewBox="0 0 ${W} ${H}" ${big ? 'role="img" aria-label="Progress graph"' : 'aria-hidden="true" width="' + W + '" height="' + H + '" style="width:' + W + 'px"'}>${g}</svg>`;
+}
+
+/* ================= plans & order ================= */
+function planFor(day) {
+  if (!S.plans[day]) S.plans[day] = [];
+  if (!S.plans[day].length) {
+    const mine = S.ex.filter(e => e.tab === day && !e.hidden);
+    const dates = [...new Set(S.ses.filter(s => s.sets.length && mine.some(e => e.id === s.ex)).map(s => s.d))].sort().slice(-4);
+    const on = mine.map(e => ({e, s: sesOf(e.id).filter(s => s.sets.length && dates.includes(s.d)).pop()})).filter(x => x.s);
+    on.sort((a, b) => (a.s.ord || 99) - (b.s.ord || 99) || (a.s.d < b.s.d ? 1 : -1));
+    S.plans[day] = on.map(x => x.e.id);
+  }
+  return S.plans[day].filter(id => exById(id));
+}
+const sesAt = (id, d) => S.ses.find(s => s.ex === id && s.d === d);
+function nextOrd(day, d) {
+  const ids = new Set(S.ex.filter(e => e.tab === day).map(e => e.id));
+  return S.ses.filter(s => s.d === d && ids.has(s.ex) && !s.skip && s.ord).reduce((m, s) => Math.max(m, s.ord), 0) + 1;
+}
+const unpushed = () => S.ses.filter(s => s.src === 'app' && cellText(s) !== (s.pushed || '')).length + S.mac.filter(m => m.src === 'app' && macDirty(m)).length;
+
+/* ================= render ================= */
+function render() {
+  const f = {home: vHome, workout: vWorkout, log: vLog, progress: vProgress, detail: vDetail, stats: vStats, settings: vSettings}[U.scr] || vHome;
+  const tabs = ['home', 'progress', 'stats', 'settings'];
+  $('#app').innerHTML = f() + (tabs.includes(U.scr) ? nav() : '');
+  if (U.scr === 'log') tick();
+}
+function nav() {
+  const t = [['home', 'Today', 'M4 10l8-6 8 6v10H4zM10 20v-6h4v6'], ['progress', 'Progress', 'M4 19h16M6 15l4-4 3 3 5-6'], ['stats', 'Stats', 'M12 3a9 9 0 1 0 9 9h-9z'], ['settings', 'Settings', 'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4']];
+  return '<nav>' + t.map(([id, l, p]) => `<button data-go="${id}" class="${U.scr === id ? 'on' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg>${l}</button>`).join('') + '</nav>';
+}
+
+function vHome() {
+  const un = unpushed(), m = S.mac.find(x => x.d === today());
+  const tile = (v, l) => `<div><b>${v == null || v === '' ? '—' : esc(v)}</b><span>${l}</span></div>`;
+  let h = `<div class="pad"><div class="sub">${fdl(today())}</div><h1>What are we training?</h1><div class="col" style="margin-top:16px">`;
+  S.days.forEach(d => {
+    const ids = new Set(S.ex.filter(e => e.tab === d).map(e => e.id));
+    const last = S.ses.filter(s => ids.has(s.ex) && (s.sets.length || s.skip)).reduce((a, s) => s.d > a ? s.d : a, '');
+    h += `<button class="day" data-day="${esc(d)}"><div class="lt">${esc(d[0] || '?')}</div><div class="grow"><b>${esc(d)}</b><span>${last ? 'Last done ' + fd(last) : 'New'} · ${planFor(d).length} exercises</span></div>${I.chev}</button>`;
+  });
+  h += `<button class="btn dash w" data-go="settings">+ Add workout day</button></div>`;
+  h += `<button class="card" data-go="stats" style="width:100%;text-align:left;color:inherit;margin-top:16px"><div class="row"><b class="grow" style="font-size:15px">Today's stats</b><span style="color:var(--acc);font-weight:700;font-size:13px">${m ? 'Edit' : 'Log now'}</span></div>
+    <div class="tiles">${tile(m && m.kcal, 'kcal')}${tile(m && m.p != null ? m.p + ' g' : null, 'protein')}${tile(m && m.w, 'kg')}${tile(m && m.steps != null ? m.steps + 'k' : null, 'steps')}</div></button>`;
+  h += `<div class="card row" style="margin-top:12px">${I.sheet}<div class="grow"><b style="font-size:15px;display:block">Google Sheet</b><span class="muted">${!S.url ? 'Not connected. Set it up in Settings.' : un ? un + ' new ' + (un > 1 ? 'entries' : 'entry') + ' to send' : S.lastPush ? 'Up to date · last push ' + esc(S.lastPush) : 'Up to date'}</span></div>${un && S.url ? `<button class="btn sm" data-act="push" ${U.busy ? 'disabled' : ''}>${U.busy ? 'Sending…' : 'Push'}</button>` : ''}</div>`;
+  if (S.conflicts.length) h += conflictsBox();
+  if (!S.ex.length) h += `<div class="warnbox" style="margin-top:12px">No exercises yet. Connect your Google Sheet in Settings and tap <b>Import from Google Sheet</b> to bring in all your exercises and history.</div>`;
+  return h + '</div>';
+}
+function conflictsBox() {
+  return `<div class="warnbox" style="margin-top:12px"><b>Not written to the sheet</b><div style="margin:6px 0 8px">These cells already had different text in your sheet, so the app left them alone:</div>${S.conflicts.map((c, i) => `<div class="row" style="padding:6px 0;border-top:1px solid #5A3B12"><div class="grow" style="font-size:13px">${esc(c.label)}<br><span style="opacity:.8">Sheet has: ${esc(c.current || '(empty)')}</span></div><button class="btn sm gh" data-act="dropconf" data-i="${i}">OK</button></div>`).join('')}</div>`;
+}
+
+function vWorkout() {
+  const day = U.day, plan = planFor(day), d = U.date;
+  const done = plan.filter(id => sesAt(id, d)).length;
+  let h = `<div class="top"><button class="ib" data-go="home" aria-label="Back">${I.back}</button><div class="t"><b>${esc(day)}</b><span>${done} of ${plan.length} done</span></div>
+    <input type="date" class="inp" id="wdate" value="${d}" aria-label="Workout date" style="width:132px;padding:8px;font-size:14px"></div><div class="pad" style="padding-top:14px"><div class="col" id="plan">`;
+  if (!plan.length) h += `<div class="muted">No exercises in this day yet. Add some below.</div>`;
+  plan.forEach((id, i) => {
+    const e = exById(id), s = sesAt(id, d), lw = lastWith(id);
+    const sub = s ? (s.skip ? 'Skipped' + (s.note ? ' · ' + s.note : '') : (s.ord ? 'Done ' + ordn(s.ord) + ' · ' : '') + setsShow(s.sets)) : lw ? 'Last: ' + setsShow(lw.sets) : 'New exercise';
+    h += `<div class="ex" data-id="${id}"><button class="open" data-open="${id}"><div class="bd ${s && s.ord ? 'on' : ''}">${s && s.ord ? s.ord : s ? '–' : ''}</div><div class="grow"><div class="nm">${esc(e.name)}</div><div class="s ${s ? (s.skip ? 'sk' : 'ok') : ''}">${esc(sub)}</div></div></button><button class="grip" aria-label="Drag to reorder ${esc(e.name)}">${I.grip}</button></div>`;
+  });
+  h += `</div>${plan.length > 1 ? '<p class="muted" style="margin:8px 2px 0">Hold the dots on the right and drag to change the order.</p>' : ''}<div class="col" style="margin-top:10px"><button class="btn dash" data-act="picker">${U.picker ? 'Close exercise library' : '+ Add exercise'}</button>`;
+  if (U.picker) {
+    const lib = S.ex.filter(e => !plan.includes(e.id) && !e.hidden).sort((a, b) => (a.tab === day ? 0 : 1) - (b.tab === day ? 0 : 1) || ((lastWith(b.id) || {}).d || '').localeCompare((lastWith(a.id) || {}).d || ''));
+    h += `<div class="set-list"><div style="display:block"><div style="font-size:13px;color:var(--acc);font-weight:700;margin-bottom:8px">New exercise</div>
+      <input class="inp" id="nxname" placeholder="Name, e.g. Cable crunch" autocomplete="off"><input class="inp" id="nxmach" placeholder="Machine setting (optional)" style="margin-top:8px" autocomplete="off">
+      <button class="btn sm w" data-act="newex" style="margin-top:8px">Create and add to ${esc(day)}</button></div>
+      ${lib.map(e => { const l = lastWith(e.id); return `<button class="link" data-addex="${e.id}" style="color:var(--ink)"><div class="grow"><div style="font-weight:600;font-size:14px">${esc(e.name)}</div><div class="muted">${esc(e.tab)}${l ? ' · last ' + fd(l.d) + ' · ' + esc(setsShow(l.sets)) : ''}</div></div><span style="color:var(--acc);font-size:22px">+</span></button>`; }).join('')}</div>`;
+  }
+  h += `<button class="btn" data-go="home">Finish workout</button></div></div>`;
+  return h;
+}
+
+function vLog() {
+  const e = exById(U.cur), plan = planFor(U.day), lw = lastWith(U.cur), A = analyse(U.cur);
+  const s = sesAt(U.cur, U.date);
+  const ord = s && s.ord ? s.ord : nextOrd(U.day, U.date);
+  const pos = plan.indexOf(U.cur) + 1;
+  let h = `<div class="top"><button class="ib" data-act="logback" aria-label="Back">${I.back}</button><div class="t"><b>${esc(e.name)}</b><span>${esc(U.day)} · exercise ${pos || '+'} of ${plan.length}</span></div><button class="ib acc" data-det="${e.id}" aria-label="History and progress">${I.chart}</button></div>
+  <div class="pad col" style="padding-top:14px;gap:14px">
+  <div class="chips"><span class="tag"><i>${ord}</i>${ordn(ord)} exercise ${U.date === today() ? 'today' : 'on ' + fd(U.date)}</span><button class="tag acc" data-act="mach">Machine: ${esc(e.machine || 'Add setting')}</button></div>
+  ${lw ? `<div class="tag" style="align-self:flex-start">Last · ${fd(lw.d)}${lw.ord ? ' · done ' + ordn(lw.ord) : ''} · ${esc(setsShow(lw.sets))}</div>` : '<div class="muted">New exercise · no history yet</div>'}
+  <div class="card"><div class="wt"><span class="sub">Weight</span><div class="row" style="gap:10px"><button class="step" data-act="w-" aria-label="Less weight">−</button><div class="v"><input id="wt" inputmode="decimal" value="${nf(U.w)}" aria-label="Weight in kg"><span class="muted">kg</span></div><button class="step" data-act="w+" aria-label="More weight">+</button></div></div>
+  <div class="sub" style="margin-top:12px">Tap reps to log a set</div><div class="reps">${Array.from({length: 20}, (_, i) => `<button data-rep="${i + 1}">${i + 1}</button>`).join('')}</div></div>
+  <div id="tm"></div>
+  <div class="col" style="gap:8px"><div class="sub">${U.date === today() ? 'Today' : fd(U.date)}</div>
+  ${U.sets.length ? U.sets.map(([w, r], i) => `<div class="set"><span class="n">Set ${i + 1}</span><b>${nf(w)} kg × ${r}</b>${A.best1 && orm(w, r) > A.best1 + 0.01 && !(s && s.sets.length) ? '<span class="pr">PR</span>' : ''}<button class="x" data-delset="${i}" aria-label="Remove set">✕</button></div>`).join('') : '<div class="muted">No sets yet. Tap a rep number above.</div>'}</div>
+  <div><label class="f" for="note" style="margin-top:0">Note</label><input class="inp" id="note" value="${esc(U.note)}" placeholder="e.g. 3min rest, little elbow irritation" autocomplete="off"></div>
+  ${U.skipOpen ? `<div><div class="sub" style="margin-bottom:8px">Why skip?</div><div class="chips">${['Elbow pain', 'Lower back', 'Travelling', 'No machine free', 'Other'].map(r => `<button class="chip" data-skip="${r}">${r}</button>`).join('')}</div></div>` : ''}
+  <div class="row"><button class="btn gh grow" data-act="skipopen">Skip</button><button class="btn" style="flex:2" data-act="saveex">Save &amp; next</button></div>
+  ${s ? '<button class="btn gh" data-act="delses" style="color:var(--red)">Remove this entry</button>' : ''}
+  </div>`;
+  return h;
+}
+
+function vProgress() {
+  const q = U.q.trim().toLowerCase();
+  let h = `<div class="pad"><h1>Progress</h1><input class="inp" id="q" placeholder="Search exercises" value="${esc(U.q)}" style="margin-top:10px" autocomplete="off">`;
+  const tabs = [...new Set(S.ex.map(e => e.tab))];
+  tabs.forEach(t => {
+    const list = S.ex.filter(e => e.tab === t && (!q || e.name.toLowerCase().includes(q))).map(e => ({e, l: (sesOf(e.id).slice(-1)[0] || {}).d || ''})).sort((a, b) => b.l.localeCompare(a.l));
+    if (!list.length) return;
+    h += `<div class="lbl">${esc(t)} · ${list.length}</div><div class="col">`;
+    list.forEach(({e}) => {
+      const A = analyse(e.id), n = sesOf(e.id).length;
+      h += `<button class="card row" data-det="${e.id}" style="width:100%;text-align:left;color:inherit"><div class="grow"><div style="font-weight:600;font-size:15px">${esc(e.name)}${e.hidden ? ' <span class="op">hidden</span>' : ''}</div><div class="muted">${A.rows.length ? 'PR ' + (A.bw === 0 ? 'BW' : nf(A.bw) + ' kg') + ' × ' + A.bwr + ' · ' : ''}${n} session${n === 1 ? '' : 's'}</div></div>${A.rows.length > 1 ? chart(A.rows.map(r => r.one), 64, 26, 3, false) : ''}</button>`;
+    });
+    h += '</div>';
+  });
+  if (!S.ex.length) h += '<div class="muted" style="margin-top:16px">Nothing yet. Import from your Google Sheet in Settings.</div>';
+  return h + '</div>';
+}
+
+function vDetail() {
+  const e = exById(U.det), A = analyse(e.id), all = sesOf(e.id), has = A.rows.length > 0;
+  const vals = A.rows.map(r => U.metric === '1rm' ? r.one : U.metric === 'top' ? r.top : r.vol);
+  const f1 = v => U.metric === 'vol' ? Math.round(v) : Math.round(v * 10) / 10;
+  let h = `<div class="top"><button class="ib" data-act="detback" aria-label="Back">${I.back}</button><div class="t"><b>${esc(e.name)}</b><span>${esc(e.tab)} · ${all.length} sessions logged</span></div></div><div class="pad" style="padding-top:14px">
+  <div class="grid2">
+    <div class="kpi"><span>Heaviest</span><b>${has ? (A.bw === 0 ? 'BW' : nf(A.bw) + ' kg') : '—'}</b><span>${has ? '× ' + A.bwr + ' · ' + fd(A.dw) : ''}</span></div>
+    <div class="kpi"><span>Best est. 1RM</span><b>${has ? f1(A.best1) + ' kg' : '—'}</b><span>${has ? fd(A.d1) : ''}</span></div>
+    <div class="kpi"><span>Best set</span><b>${esc(A.bset)}</b><span>${has ? fd(A.ds) : ''}</span></div>
+    <div class="kpi"><span>Best volume</span><b>${has ? Math.round(A.bvol) + ' kg' : '—'}</b><span>${has ? fd(A.dv) : ''}</span></div>
+  </div>
+  <div class="card" style="margin-top:12px"><div class="seg">${[['1rm', 'Est. 1RM'], ['top', 'Top weight'], ['vol', 'Volume']].map(([k, l]) => `<button data-metric="${k}" class="${U.metric === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  ${has ? `<div class="axis" style="margin:10px 0 4px"><span>High ${f1(Math.max.apply(null, vals))} kg</span><span>${U.metric === '1rm' ? 'Estimated 1-rep max' : U.metric === 'top' ? 'Heaviest set' : 'Total volume'}</span></div>${chart(vals, 320, 150, 10, true)}<div class="axis"><span>${fd(A.rows[0].d)}</span><span>Low ${f1(Math.min.apply(null, vals))} kg</span><span>${fd(A.rows[A.rows.length - 1].d)}</span></div>` : '<div class="muted" style="padding:20px 0">No sets logged yet.</div>'}
+  </div>
+  <div class="lbl">History</div>`;
+  all.slice().reverse().forEach(s => {
+    const one = s.sets.length ? Math.max.apply(null, s.sets.map(([w, r]) => orm(w, r))) : 0;
+    const pending = s.src === 'app' && cellText(s) !== (s.pushed || '');
+    h += `<div class="hist"><div class="d">${fd(s.d)}${pending ? '<span class="dot" title="Not pushed yet"></span>' : ''}</div><div class="grow"><b>${esc(s.sets.length ? setsShow(s.sets) : s.skip ? 'Skipped' : (s.note || '—'))}</b><span>${esc([s.sets.length ? s.note : (s.skip ? s.note : ''), s.sets.length ? 'est. 1RM ' + Math.round(one * 10) / 10 + ' kg' : ''].filter(Boolean).join(' · '))}</span></div>${has && s.d === A.d1 && s.sets.length ? '<span class="pr">PR</span>' : ''}${s.ord ? `<span class="op">${ordn(s.ord)}</span>` : ''}</div>`;
+  });
+  return h + '</div>';
+}
+
+/* ---------- daily stats ---------- */
+const MF = [['kcal', 'Calories', 'kcal'], ['p', 'Protein', 'g'], ['f', 'Fats', 'g'], ['c', 'Carbs', 'g'], ['w', 'Weight', 'kg'], ['steps', 'Steps', 'k'], ['sleep', 'Sleep score', ''], ['waist', 'Waist at navel', '']];
+function macDirty(m) { const p = m.pushed || {}; return MF.some(([k]) => (m[k] == null ? '' : String(m[k])) !== (p[k] == null ? '' : String(p[k]))) || (m.note || '') !== (p.note || ''); }
+function vStats() {
+  const m = S.mac.find(x => x.d === U.sdate) || {};
+  const prev = S.mac.filter(x => x.d < U.sdate).sort((a, b) => a.d < b.d ? 1 : -1);
+  const ph = k => { const r = prev.find(x => x[k] != null); return r ? r[k] : ''; };
+  let h = `<div class="pad"><div class="row"><div class="grow"><div class="sub">${fdl(U.sdate)}</div><h1>Daily stats</h1></div><input type="date" class="inp" id="sdate" value="${U.sdate}" style="width:auto;padding:8px;font-size:14px" aria-label="Date"></div>
+  <div class="grid2" style="margin-top:12px">${MF.map(([k, l, u]) => `<label class="sf"><span>${l}</span><div><input inputmode="decimal" id="m-${k}" value="${m[k] == null ? '' : m[k]}" placeholder="${esc(ph(k))}"><small>${u}</small></div></label>`).join('')}</div>
+  <label class="f" for="m-note">Note for the day</label><input class="inp" id="m-note" value="${esc(m.note || '')}" placeholder="e.g. ate out, slept badly" autocomplete="off">
+  <p class="muted">Grey numbers are your last entry, for reference. Fill only what you track.</p>
+  <button class="btn w" data-act="savestats">Save</button>`;
+  // history
+  const defs = {w: ['Weight', ' kg', 1], kcal: ['Calories', ' kcal', 0], p: ['Protein', ' g', 0], steps: ['Steps', 'k', 1], sleep: ['Sleep', '', 0]};
+  const [lab, unit, dec] = defs[U.smetric];
+  const ser = S.mac.filter(x => x[U.smetric] != null).sort((a, b) => a.d < b.d ? -1 : 1).slice(-60);
+  const r1 = v => dec ? Math.round(v * 10) / 10 : Math.round(v);
+  h += `<div class="lbl" style="margin-top:24px">History</div><div class="chips">${Object.keys(defs).map(k => `<button class="chip ${U.smetric === k ? 'on' : ''}" data-smetric="${k}">${defs[k][0]}</button>`).join('')}</div>`;
+  if (ser.length) {
+    const l7 = ser.slice(-7), avg = l7.reduce((a, x) => a + x[U.smetric], 0) / l7.length, dl = ser[ser.length - 1][U.smetric] - ser[0][U.smetric];
+    const vals = ser.map(x => x[U.smetric]);
+    h += `<div class="card" style="margin-top:10px"><div class="row" style="align-items:flex-end"><div class="grow"><div class="muted">7-day average</div><div style="font-size:24px;font-weight:800;color:var(--acc)">${r1(avg).toLocaleString('en-IN')}${unit}</div></div><div style="font-size:13px;color:var(--mut2);text-align:right">${dl > 0 ? '+' : dl < 0 ? '−' : ''}${r1(Math.abs(dl)).toLocaleString('en-IN')}${unit} since ${fd(ser[0].d)}</div></div>
+      <div style="margin-top:8px">${chart(vals, 320, 120, 10, true)}</div><div class="axis"><span>${fd(ser[0].d)}</span><span>Low ${r1(Math.min.apply(null, vals))} · High ${r1(Math.max.apply(null, vals))}</span><span>${fd(ser[ser.length - 1].d)}</span></div></div>`;
+  } else h += `<div class="muted" style="margin-top:10px">No ${lab.toLowerCase()} logged yet.</div>`;
+  S.mac.slice().sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 60).forEach(x => {
+    const l1 = x.kcal != null ? x.kcal.toLocaleString('en-IN') + ' kcal' + (x.p != null ? ' · P ' + x.p : '') + (x.f != null ? ' · F ' + x.f : '') + (x.c != null ? ' · C ' + x.c : '') : 'Food not logged';
+    const l2 = [x.w != null ? x.w + ' kg' : '', x.steps != null ? x.steps + 'k steps' : '', x.sleep != null ? 'sleep ' + x.sleep : '', x.waist != null ? 'waist ' + x.waist : ''].filter(Boolean).join(' · ');
+    const pending = x.src === 'app' && macDirty(x);
+    h += `<button class="hist" data-sday="${x.d}" style="width:100%;background:none;border:0;border-bottom:1px solid #1E2228;color:inherit;text-align:left"><div class="d">${fd(x.d)}${pending ? '<span class="dot"></span>' : ''}</div><div class="grow"><b style="font-size:14px">${esc(l1)}</b><span>${esc(l2 || '—')}</span>${x.note ? `<span style="display:block;color:var(--warn)">${esc(x.note)}</span>` : ''}</div></button>`;
+  });
+  return h + '</div>';
+}
+
+/* ---------- settings ---------- */
+function vSettings() {
+  let h = `<div class="pad"><h1>Settings</h1><div class="lbl">Workout days</div><div class="set-list">`;
+  S.days.forEach((d, i) => { h += `<div><b class="grow" style="font-weight:600">${esc(d)}</b><span class="muted">${planFor(d).length} exercises</span>${!S.ex.some(e => e.tab === d) && !planFor(d).length ? `<button class="x" data-delday="${i}" aria-label="Remove ${esc(d)}">✕</button>` : ''}</div>`; });
+  h += `<div><input class="inp" id="newday" placeholder="New day, e.g. Legs or Cardio" autocomplete="off"><button class="btn sm" data-act="addday">Add</button></div></div>
+  <p class="muted">A new day gets its own tab in your Google Sheet the first time you push it.</p>
+  <div class="lbl">Rest timer</div><div class="set-list"><div><span class="grow">Rest between sets</span><button class="step" data-act="rest-" aria-label="Shorter">−</button><b style="width:52px;text-align:center">${Math.floor(S.rest / 60)}:${String(S.rest % 60).padStart(2, '0')}</b><button class="step" data-act="rest+" aria-label="Longer">+</button></div></div>
+  <div class="lbl">Google Sheet</div><div class="card"><p class="muted" style="margin-top:0">Paste the web app link and secret from the setup steps. You only do this once.</p>
+  <label class="f" for="surl">Web app link</label><input class="inp" id="surl" value="${esc(S.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off">
+  <label class="f" for="ssec">Secret</label><input class="inp" id="ssec" value="${esc(S.secret)}" autocomplete="off" autocapitalize="off">
+  <div class="row" style="margin-top:10px"><button class="btn sm gh grow" data-act="test">Test connection</button><button class="btn sm grow" data-act="import" ${U.busy ? 'disabled' : ''}>${U.busy ? 'Working…' : 'Import from Google Sheet'}</button></div>
+  <p class="muted" style="margin-bottom:0">${S.lastImport ? 'Last import ' + esc(S.lastImport) + '. ' : ''}Import brings in every exercise (hidden columns too), all workout history, your Macros and machine settings. It never changes the sheet. Entries you haven't pushed yet are kept.</p></div>
+  <div class="lbl">Exercises &amp; machine settings</div><div class="set-list">`;
+  const tabs = [...new Set(S.ex.map(e => e.tab))];
+  if (!S.ex.length) h += '<div class="muted">No exercises yet.</div>';
+  tabs.forEach(t => S.ex.filter(e => e.tab === t).forEach(e => {
+    h += `<div style="display:block"><div class="row"><div class="grow"><div style="font-weight:600;font-size:14px">${esc(e.name)}</div><div class="muted">${esc(t)}</div></div><button class="chip ${e.hidden ? '' : 'on'}" data-hide="${e.id}">${e.hidden ? 'Hidden' : 'Shown'}</button></div><input class="inp" data-machine="${e.id}" value="${esc(e.machine || '')}" placeholder="Machine setting" style="margin-top:8px;padding:9px;font-size:14px" autocomplete="off"></div>`;
+  }));
+  h += `</div><p class="muted">Hidden exercises stay in your history but don't show in the add list. Names match your sheet's column headers, so rename them in the sheet and import again.</p>
+  <div class="lbl">Backup</div><div class="row"><button class="btn sm gh grow" data-act="export">Save backup file</button><label class="btn sm gh grow" style="text-align:center;display:grid;place-items:center">Restore backup<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
+  <p class="muted">Everything is stored on this phone only. Save a backup now and then.</p></div>`;
+  return h;
+}
+
+/* ================= rest timer ================= */
+let tmI;
+function tick() {
+  clearInterval(tmI);
+  const draw = () => {
+    const el = $('#tm'); if (!el) { clearInterval(tmI); return; }
+    const left = Math.round((U.timerEnd - Date.now()) / 1000);
+    if (left <= 0) { if (U.timerEnd) { U.timerEnd = 0; beep(); } el.innerHTML = ''; clearInterval(tmI); return; }
+    el.innerHTML = `<div class="timer">${I.clock}<div class="grow"><div style="font-size:12px;font-weight:800">Rest</div><b>${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b></div><button data-act="rest30" style="background:#0E10131f;color:#0E1013">+30s</button><button data-act="reststop" style="background:#0E1013;color:#C8F25A">Skip</button></div>`;
+  };
+  draw(); if (U.timerEnd) tmI = setInterval(draw, 500);
+}
+let actx;
+function beep() {
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.2, actx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.6); o.start(); o.stop(actx.currentTime + 0.6); } catch (e) {}
+  toast('Rest over. Next set!');
+}
+
+/* ================= actions ================= */
+function go(scr) { U.scr = scr; U.picker = false; window.scrollTo(0, 0); render(); }
+function openLog(id) {
+  const s = sesAt(id, U.date), lw = lastWith(id);
+  U.cur = id; U.sets = s ? s.sets.map(x => x.slice()) : []; U.note = s ? s.note || '' : ''; U.skipOpen = false; U.timerEnd = 0;
+  U.w = U.sets.length ? U.sets[U.sets.length - 1][0] : lw ? lw.sets[0][0] : 20;
+  go('log');
+}
+function nextInPlan() {
+  const plan = planFor(U.day), at = plan.indexOf(U.cur);
+  for (let k = at + 1; k < plan.length; k++) if (!sesAt(plan[k], U.date)) return plan[k];
+  return null;
+}
+function storeSession(skipReason) {
+  let s = sesAt(U.cur, U.date);
+  const note = ($('#note') ? $('#note').value : U.note).trim();
+  if (skipReason) {
+    if (!s) { s = {id: uid(), ex: U.cur, d: U.date, src: 'app'}; S.ses.push(s); }
+    Object.assign(s, {sets: [], skip: true, ord: null, note: skipReason === 'Other' ? note : skipReason.toLowerCase() + (note ? ', ' + note : ''), src: 'app'});
+  } else if (U.sets.length) {
+    if (!s) { s = {id: uid(), ex: U.cur, d: U.date, src: 'app'}; S.ses.push(s); }
+    if (!s.ord || s.skip) s.ord = nextOrd(U.day, U.date);
+    Object.assign(s, {sets: U.sets.map(x => x.slice()), skip: false, note, src: 'app'});
+  } else if (s && s.src === 'app' && !s.pushed) {
+    S.ses = S.ses.filter(x => x !== s);
+  }
+  save();
+  const nx = nextInPlan();
+  if (nx) openLog(nx); else go('workout');
+}
+
+async function call(payload) {
+  if (!S.url || !S.secret) throw new Error('Add your web app link and secret in Settings first.');
+  const r = await fetch(S.url, {method: 'POST', body: JSON.stringify(Object.assign({secret: S.secret}, payload))});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'The sheet said no');
+  return j;
+}
+const nowStr = () => { const d = new Date(); return d.getDate() + ' ' + MON[d.getMonth()] + ', ' + d.toTimeString().slice(0, 5); };
+
+async function push() {
+  const ws = S.ses.filter(s => s.src === 'app' && cellText(s) !== (s.pushed || ''));
+  const ms = S.mac.filter(m => m.src === 'app' && macDirty(m));
+  if (!ws.length && !ms.length) { toast('Nothing new to push'); return; }
+  U.busy = true; render();
+  try {
+    const head = {kcal: 'Calories', p: 'Protein', f: 'Fats', c: 'Carbs', w: 'Weight', steps: 'Steps', sleep: 'Sleep score', waist: 'Waist at navel'};
+    const workouts = ws.map(s => { const e = exById(s.ex); return {id: s.id, tab: e.tab, name: e.name, date: s.d, text: cellText(s), prev: s.pushed || null}; });
+    const macros = ms.map(m => {
+      const p = m.pushed || {}, fields = {};
+      MF.forEach(([k]) => { const v = m[k] == null ? '' : String(m[k]), pv = p[k] == null ? '' : String(p[k]); if (v !== pv) fields[head[k]] = {v: m[k] == null ? '' : (k === 'steps' ? m[k] + 'k' : m[k]), prev: p[k] == null ? null : (k === 'steps' ? p[k] + 'k' : p[k])}; });
+      if ((m.note || '') !== (p.note || '')) fields.__note = {v: m.note || '', prev: p.note || null};
+      return {id: m.d, date: m.d, fields, noteInCalories: m.kcal == null};
+    });
+    const j = await call({action: 'push', workouts, macros});
+    let ok = 0, bad = 0;
+    (j.results || []).forEach(r => {
+      const s = S.ses.find(x => x.id === r.id);
+      if (s) {
+        const e = exById(s.ex);
+        if (r.status === 'ok') { s.pushed = cellText(s); ok++; }
+        else { bad++; if (r.status === 'conflict') { s.pushed = cellText(s); S.conflicts.push({label: e.name + ' · ' + fd(s.d) + ' · app: ' + cellText(s), current: r.current}); } }
+        return;
+      }
+      const m = S.mac.find(x => x.d === r.id);
+      if (m) {
+        const snap = {}; MF.forEach(([k]) => snap[k] = m[k]); snap.note = m.note || '';
+        if (r.status === 'ok') ok++;
+        else { bad++; Object.keys(r.fields || {}).forEach(k => { const f = r.fields[k]; if (f.status === 'conflict') S.conflicts.push({label: 'Macros · ' + fd(m.d) + ' · ' + (k === '__note' ? 'note' : k), current: f.current}); }); }
+        m.pushed = snap;
+      }
+    });
+    S.lastPush = nowStr(); save();
+    toast(bad ? `Pushed ${ok}. ${bad} not written, see Today.` : `Pushed ${ok} to your sheet`);
+  } catch (e) { toast(e.message || 'Could not reach the sheet', 4000); }
+  U.busy = false; render();
+}
+
+async function importSheet() {
+  U.busy = true; render();
+  try {
+    const j = await call({action: 'pull'});
+    const keepApp = S.ses.filter(s => s.src === 'app' && cellText(s) !== (s.pushed || ''));
+    const keepMac = S.mac.filter(m => m.src === 'app' && macDirty(m));
+    const findEx = (tab, name) => S.ex.find(e => e.tab === tab && e.name.trim().toLowerCase() === name.trim().toLowerCase());
+    const ses = [];
+    let nEx = 0;
+    (j.tabs || []).forEach(t => {
+      if (!S.days.includes(t.name)) S.days.push(t.name);
+      const cols = [];
+      t.headers.forEach((hd, c) => { if (c === 0 || !String(hd).trim()) return; let e = findEx(t.name, hd); if (!e) { e = {id: 'e' + uid(), tab: t.name, name: String(hd).trim(), machine: ''}; S.ex.push(e); nEx++; } cols.push([c, e]); });
+      let prev = '';
+      t.rows.forEach(r => {
+        let d = toIso(r[0]); if (!d) return;
+        if (prev && d < prev) { const p = d.split('-'); if (+p[2] <= 12) { const sw = p[0] + '-' + p[2] + '-' + p[1]; if (sw >= prev) d = sw; } }
+        prev = d;
+        cols.forEach(([c, e]) => { const x = parseCell(r[c]); if (!x) return; ses.push(Object.assign({id: uid(), ex: e.id, d, src: 'sheet'}, x)); });
+      });
+    });
+    // keep unpushed app entries; they win over the sheet for the same exercise and date
+    const key = s => s.ex + '|' + s.d;
+    const appKeys = new Set(keepApp.map(key));
+    S.ses = ses.filter(s => !appKeys.has(key(s))).concat(keepApp);
+    // macros
+    const mac = [];
+    if (j.macros) {
+      const H = j.macros.headers.map(x => String(x).trim().toLowerCase());
+      const ci = n => H.indexOf(n);
+      const map = {kcal: ci('calories'), p: ci('protein'), f: ci('fats'), c: ci('carbs'), w: ci('weight'), steps: ci('steps'), sleep: ci('sleep score'), waist: ci('waist at navel')};
+      const noteCol = map.kcal >= 0 ? map.kcal + 1 : -1;
+      j.macros.rows.forEach(r => {
+        const d = toIso(r[0]); if (!d) return;
+        const m = {d, src: 'sheet'}, notes = [];
+        Object.keys(map).forEach(k => { const c = map[k]; if (c < 0) return; const raw = String(r[c] || '').trim(); if (!raw) return; const n = num(raw.replace(/k$/i, '')); if (n === null) notes.push(raw); else m[k] = n; });
+        if (noteCol > 0 && noteCol !== map.p && String(r[noteCol] || '').trim()) notes.push(String(r[noteCol]).trim());
+        if (notes.length) m.note = notes.join('; ');
+        const any = MF.some(([k]) => m[k] != null) || m.note;
+        if (any) { m.pushed = {}; MF.forEach(([k]) => m.pushed[k] = m[k]); m.pushed.note = m.note || ''; mac.push(m); }
+      });
+    }
+    const keepD = new Set(keepMac.map(m => m.d));
+    S.mac = mac.filter(m => !keepD.has(m.d)).concat(keepMac);
+    (j.machines || []).forEach(([n, v]) => { const k = n.trim().toLowerCase(); S.ex.filter(e => e.name.toLowerCase() === k && !e.machine).forEach(e => e.machine = v); });
+    S.days.forEach(d => { if (S.plans[d] && !S.plans[d].length) delete S.plans[d]; });
+    S.lastImport = nowStr(); save();
+    toast(`Imported ${S.ex.length} exercises, ${ses.length} workout entries, ${mac.length} days of stats`, 4000);
+  } catch (e) { toast(e.message || 'Could not reach the sheet', 4000); }
+  U.busy = false; render();
+}
+function toIso(v) {
+  const s = String(v || '').trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (m) return s;
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if (m) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  return '';
+}
+
+/* ================= events ================= */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button,[data-go]'); if (!b) return;
+  const D = b.dataset;
+  if (D.go) { go(D.go); return; }
+  if (D.day) { U.day = D.day; U.date = today(); go('workout'); return; }
+  if (D.open) { openLog(D.open); return; }
+  if (D.addex) { planFor(U.day); S.plans[U.day].push(D.addex); save(); render(); return; }
+  if (D.det) { U.back = U.scr; U.det = D.det; U.metric = '1rm'; go('detail'); return; }
+  if (D.metric) { U.metric = D.metric; render(); return; }
+  if (D.smetric) { U.smetric = D.smetric; render(); return; }
+  if (D.sday) { U.sdate = D.sday; window.scrollTo(0, 0); render(); return; }
+  if (D.rep) { readW(); U.sets.push([U.w, +D.rep]); U.note = $('#note').value; U.timerEnd = Date.now() + S.rest * 1000; render(); return; }
+  if (D.delset) { U.note = $('#note').value; U.sets.splice(+D.delset, 1); render(); return; }
+  if (D.skip) { storeSession(D.skip); return; }
+  if (D.hide) { const x = exById(D.hide); x.hidden = !x.hidden; save(); render(); return; }
+  if (D.delday) { const d = S.days[+D.delday]; S.days.splice(+D.delday, 1); delete S.plans[d]; save(); render(); return; }
+  if (D.i && D.act === 'dropconf') { S.conflicts.splice(+D.i, 1); save(); render(); return; }
+  const a = D.act;
+  if (a === 'push') push();
+  else if (a === 'picker') { U.picker = !U.picker; render(); }
+  else if (a === 'newex') {
+    const n = $('#nxname').value.trim(); if (!n) { $('#nxname').focus(); return; }
+    let x = S.ex.find(z => z.tab === U.day && z.name.toLowerCase() === n.toLowerCase());
+    if (!x) { x = {id: 'e' + uid(), tab: U.day, name: n, machine: $('#nxmach').value.trim()}; S.ex.push(x); }
+    planFor(U.day); if (!S.plans[U.day].includes(x.id)) S.plans[U.day].push(x.id); U.picker = false; save(); render(); toast('Added ' + n);
+  }
+  else if (a === 'logback') { U.timerEnd = 0; go('workout'); }
+  else if (a === 'w-') { readW(); U.w = Math.max(0, U.w - 2.5); keepNote(); render(); }
+  else if (a === 'w+') { readW(); U.w = U.w + 2.5; keepNote(); render(); }
+  else if (a === 'skipopen') { keepNote(); U.skipOpen = !U.skipOpen; render(); }
+  else if (a === 'saveex') storeSession(null);
+  else if (a === 'delses') { const s = sesAt(U.cur, U.date); if (s && s.pushed) { toast('Already in your sheet. Edit it there, then import.'); return; } S.ses = S.ses.filter(x => x !== s); save(); go('workout'); }
+  else if (a === 'mach') { const x = exById(U.cur); const v = prompt('Machine setting for ' + x.name, x.machine || ''); if (v !== null) { x.machine = v.trim(); save(); keepNote(); render(); } }
+  else if (a === 'rest30') { U.timerEnd += 30000; tick(); }
+  else if (a === 'reststop') { U.timerEnd = 0; tick(); }
+  else if (a === 'detback') go(U.back === 'detail' ? 'progress' : U.back);
+  else if (a === 'savestats') saveStats();
+  else if (a === 'addday') { const n = $('#newday').value.trim(); if (!n) return; if (S.days.some(d => d.toLowerCase() === n.toLowerCase()) || n.toLowerCase() === 'macros') { toast('That name is taken'); return; } S.days.push(n); S.plans[n] = []; save(); render(); toast('Added ' + n); }
+  else if (a === 'rest-') { S.rest = Math.max(15, S.rest - 15); save(); render(); }
+  else if (a === 'rest+') { S.rest = Math.min(600, S.rest + 15); save(); render(); }
+  else if (a === 'test') { saveConn(); call({action: 'ping'}).then(j => toast('Connected to ' + j.sheet)).catch(err => toast(err.message, 4000)); }
+  else if (a === 'import') { saveConn(); importSheet(); }
+  else if (a === 'export') { const blob = new Blob([JSON.stringify(Object.assign({}, S, {secret: ''}))], {type: 'application/json'}); const u = URL.createObjectURL(blob); const l = document.createElement('a'); l.href = u; l.download = 'gym-backup-' + today() + '.json'; l.click(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
+});
+function readW() { const i = $('#wt'); if (i) { const n = num(i.value); if (n !== null && n >= 0) U.w = n; } }
+function keepNote() { const n = $('#note'); if (n) U.note = n.value; }
+function saveConn() { const u = $('#surl'), s = $('#ssec'); if (u) S.url = u.value.trim(); if (s) S.secret = s.value.trim(); save(); }
+function saveStats() {
+  let m = S.mac.find(x => x.d === U.sdate);
+  if (!m) { m = {d: U.sdate, src: 'app'}; S.mac.push(m); }
+  m.src = 'app';
+  MF.forEach(([k]) => { const v = $('#m-' + k).value.trim(); if (v === '') delete m[k]; else { const n = num(v.replace(/k$/i, '')); if (n !== null) m[k] = n; } });
+  const nt = $('#m-note').value.trim(); if (nt) m.note = nt; else delete m.note;
+  if (!MF.some(([k]) => m[k] != null) && !m.note && !m.pushed) S.mac = S.mac.filter(x => x !== m);
+  save(); toast('Saved'); render();
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'wdate' && t.value) { U.date = t.value; render(); }
+  else if (t.id === 'sdate' && t.value) { U.sdate = t.value; render(); }
+  else if (t.dataset.machine) { const x = exById(t.dataset.machine); x.machine = t.value.trim(); save(); }
+  else if (t.id === 'surl' || t.id === 'ssec') saveConn();
+  else if (t.id === 'restore' && t.files[0]) {
+    t.files[0].text().then(txt => { const o = JSON.parse(txt); if (!o || !Array.isArray(o.ex)) throw 0; const keep = {url: S.url, secret: S.secret}; S = Object.assign({}, DEF, o, keep); save(); render(); toast('Backup restored'); }).catch(() => toast('That file is not a Gym backup'));
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { U.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); } });
+
+/* ---- drag to reorder ---- */
+let DG = null;
+document.addEventListener('pointerdown', e => {
+  const g = e.target.closest('.grip'); if (!g) return;
+  e.preventDefault();
+  const row = g.closest('.ex'), list = $('#plan');
+  DG = {row, list, y: e.clientY};
+  row.classList.add('drag');
+  try { g.setPointerCapture(e.pointerId); } catch (err) {}
+});
+document.addEventListener('pointermove', e => {
+  if (!DG) return;
+  e.preventDefault();
+  const dy = e.clientY - DG.y;
+  DG.row.style.transform = `translateY(${dy}px)`;
+  const all = [...DG.list.querySelectorAll('.ex')], rows = all.filter(r => r !== DG.row);
+  const box = DG.row.getBoundingClientRect(), c = box.top + box.height / 2;
+  let to = rows.length;
+  for (let i = 0; i < rows.length; i++) { const b = rows[i].getBoundingClientRect(); if (c < b.top + b.height / 2) { to = i; break; } }
+  if (to !== all.indexOf(DG.row)) {
+    const r0 = box.top;
+    DG.list.insertBefore(DG.row, rows[to] || null);
+    DG.y += DG.row.getBoundingClientRect().top - r0;
+    DG.row.style.transform = `translateY(${e.clientY - DG.y}px)`;
+  }
+}, {passive: false});
+const endDrag = () => {
+  if (!DG) return;
+  DG.row.classList.remove('drag'); DG.row.style.transform = '';
+  S.plans[U.day] = [...DG.list.querySelectorAll('.ex')].map(r => r.dataset.id);
+  DG = null; save(); render();
+};
+document.addEventListener('pointerup', endDrag);
+document.addEventListener('pointercancel', endDrag);
+
+/* ================= start ================= */
+render();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && U.scr === 'log') tick(); });
+</script>
+</body></html>
