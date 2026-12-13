@@ -19,7 +19,7 @@ const MACROS_TAB = 'Macros';
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents);
-    if (body.secret !== SECRET) return out({ok: false, error: 'Wrong secret'});
+    if (String(body.secret || '').trim() !== String(SECRET).trim()) return out({ok: false, error: 'Wrong secret'});
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     if (body.action === 'ping') return out({ok: true, sheet: ss.getName()});
     if (body.action === 'pull') return out(pull(ss));
