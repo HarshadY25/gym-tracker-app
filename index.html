@@ -120,7 +120,7 @@ if (!S.days.length) { S.days = ['Anterior', 'Posterior']; S.days.forEach(d => S.
 
 /* ================= ui state (not saved) ================= */
 const U = {scr: 'home', back: 'home', day: null, date: today(), cur: null, w: 20, sets: [], note: '', skip: false, skipOpen: false,
-  det: null, metric: '1rm', smetric: 'w', picker: false, sdate: today(), q: '', timerEnd: 0, busy: false};
+  half: null, det: null, metric: '1rm', smetric: 'w', picker: false, sdate: today(), q: '', timerEnd: 0, busy: false};
 
 /* ================= helpers ================= */
 const $ = s => document.querySelector(s);
@@ -231,6 +231,7 @@ function planFor(day) {
   }
   return S.plans[day].filter(id => exById(id));
 }
+const isUni = id => { const e = exById(id); if (e.uni != null) return e.uni; return sesOf(id).some(s => s.sets.some(x => typeof x[1] === 'string')); };
 const sesAt = (id, d) => S.ses.find(s => s.ex === id && s.d === d);
 function nextOrd(day, d) {
   const ids = new Set(S.ex.filter(e => e.tab === day).map(e => e.id));
@@ -304,10 +305,10 @@ function vLog() {
   <div class="chips"><span class="tag"><i>${ord}</i>${ordn(ord)} exercise ${U.date === today() ? 'today' : 'on ' + fd(U.date)}</span><button class="tag acc" data-act="mach">Machine: ${esc(e.machine || 'Add setting')}</button></div>
   ${lw ? `<div class="tag" style="align-self:flex-start">Last · ${fd(lw.d)}${lw.ord ? ' · done ' + ordn(lw.ord) : ''} · ${esc(setsShow(lw.sets))}</div>` : '<div class="muted">New exercise · no history yet</div>'}
   <div class="card"><div class="wt"><span class="sub">Weight</span><div class="row" style="gap:10px"><button class="step" data-act="w-" aria-label="Less weight">−</button><div class="v"><input id="wt" inputmode="decimal" value="${nf(U.w)}" aria-label="Weight in kg"><span class="muted">kg</span></div><button class="step" data-act="w+" aria-label="More weight">+</button></div></div>
-  <div class="sub" style="margin-top:12px">Tap reps to log a set</div><div class="reps">${Array.from({length: 20}, (_, i) => `<button data-rep="${i + 1}">${i + 1}</button>`).join('')}</div></div>
+  <div class="row" style="margin-top:12px"><div class="sub grow">${isUni(U.cur) ? (U.half == null ? 'Single arm: tap <b style="color:var(--ink)">right</b> hand reps' : 'Right ' + U.half + ' · now tap <b style="color:var(--ink)">left</b> hand reps') : 'Tap reps to log a set'}</div><button class="chip ${isUni(U.cur) ? 'on' : ''}" data-act="uni" style="min-height:34px;padding:6px 12px;font-size:13px">Single arm</button></div><div class="reps">${Array.from({length: 20}, (_, i) => `<button data-rep="${i + 1}">${i + 1}</button>`).join('')}</div></div>
   <div id="tm"></div>
   <div class="col" style="gap:8px"><div class="sub">${U.date === today() ? 'Today' : fd(U.date)}</div>
-  ${U.sets.length ? U.sets.map(([w, r], i) => `<div class="set"><span class="n">Set ${i + 1}</span><b>${nf(w)} kg × ${r}</b>${A.best1 && orm(w, r) > A.best1 + 0.01 && !(s && s.sets.length) ? '<span class="pr">PR</span>' : ''}<button class="x" data-delset="${i}" aria-label="Remove set">✕</button></div>`).join('') : '<div class="muted">No sets yet. Tap a rep number above.</div>'}</div>
+  ${U.sets.length ? U.sets.map(([w, r], i) => `<div class="set"><span class="n">Set ${i + 1}</span><b>${nf(w)} kg × ${typeof r === 'string' ? 'R ' + r.split(':')[0] + ' / L ' + r.split(':')[1] : r}</b>${A.best1 && orm(w, r) > A.best1 + 0.01 && !(s && s.sets.length) ? '<span class="pr">PR</span>' : ''}<button class="x" data-delset="${i}" aria-label="Remove set">✕</button></div>`).join('') : '<div class="muted">No sets yet. Tap a rep number above.</div>'}</div>
   <div><label class="f" for="note" style="margin-top:0">Note</label><input class="inp" id="note" value="${esc(U.note)}" placeholder="e.g. 3min rest, little elbow irritation" autocomplete="off"></div>
   ${U.skipOpen ? `<div><div class="sub" style="margin-bottom:8px">Why skip?</div><div class="chips">${['Elbow pain', 'Lower back', 'Travelling', 'No machine free', 'Other'].map(r => `<button class="chip" data-skip="${r}">${r}</button>`).join('')}</div></div>` : ''}
   <div class="row"><button class="btn gh grow" data-act="skipopen">Skip</button><button class="btn" style="flex:2" data-act="saveex">Save &amp; next</button></div>
@@ -338,7 +339,7 @@ function vDetail() {
   const e = exById(U.det), A = analyse(e.id), all = sesOf(e.id), has = A.rows.length > 0;
   const vals = A.rows.map(r => U.metric === '1rm' ? r.one : U.metric === 'top' ? r.top : r.vol);
   const f1 = v => U.metric === 'vol' ? Math.round(v) : Math.round(v * 10) / 10;
-  let h = `<div class="top"><button class="ib" data-act="detback" aria-label="Back">${I.back}</button><div class="t"><b>${esc(e.name)}</b><span>${esc(e.tab)} · ${all.length} sessions logged</span></div></div><div class="pad" style="padding-top:14px">
+  let h = `<div class="top"><button class="ib" data-act="detback" aria-label="Back">${I.back}</button><div class="t"><b>${esc(e.name)}</b><span>${esc(e.tab)} · ${all.length} sessions logged${isUni(e.id) ? ' · reps shown right:left' : ''}</span></div></div><div class="pad" style="padding-top:14px">
   <div class="grid2">
     <div class="kpi"><span>Heaviest</span><b>${has ? (A.bw === 0 ? 'BW' : nf(A.bw) + ' kg') : '—'}</b><span>${has ? '× ' + A.bwr + ' · ' + fd(A.dw) : ''}</span></div>
     <div class="kpi"><span>Best est. 1RM</span><b>${has ? f1(A.best1) + ' kg' : '—'}</b><span>${has ? fd(A.d1) : ''}</span></div>
@@ -436,7 +437,7 @@ function beep() {
 function go(scr) { U.scr = scr; U.picker = false; window.scrollTo(0, 0); render(); }
 function openLog(id) {
   const s = sesAt(id, U.date), lw = lastWith(id);
-  U.cur = id; U.sets = s ? s.sets.map(x => x.slice()) : []; U.note = s ? s.note || '' : ''; U.skipOpen = false; U.timerEnd = 0;
+  U.cur = id; U.sets = s ? s.sets.map(x => x.slice()) : []; U.note = s ? s.note || '' : ''; U.skipOpen = false; U.timerEnd = 0; U.half = null;
   U.w = U.sets.length ? U.sets[U.sets.length - 1][0] : lw ? lw.sets[0][0] : 20;
   go('log');
 }
@@ -580,7 +581,12 @@ document.addEventListener('click', e => {
   if (D.metric) { U.metric = D.metric; render(); return; }
   if (D.smetric) { U.smetric = D.smetric; render(); return; }
   if (D.sday) { U.sdate = D.sday; window.scrollTo(0, 0); render(); return; }
-  if (D.rep) { readW(); U.sets.push([U.w, +D.rep]); U.note = $('#note').value; U.timerEnd = Date.now() + S.rest * 1000; render(); return; }
+  if (D.rep) {
+    readW(); U.note = $('#note').value;
+    if (isUni(U.cur)) { if (U.half == null) { U.half = +D.rep; render(); return; } U.sets.push([U.w, U.half + ':' + D.rep]); U.half = null; }
+    else U.sets.push([U.w, +D.rep]);
+    U.timerEnd = Date.now() + S.rest * 1000; render(); return;
+  }
   if (D.delset) { U.note = $('#note').value; U.sets.splice(+D.delset, 1); render(); return; }
   if (D.skip) { storeSession(D.skip); return; }
   if (D.hide) { const x = exById(D.hide); x.hidden = !x.hidden; save(); render(); return; }
@@ -595,6 +601,7 @@ document.addEventListener('click', e => {
     if (!x) { x = {id: 'e' + uid(), tab: U.day, name: n, machine: $('#nxmach').value.trim()}; S.ex.push(x); }
     planFor(U.day); if (!S.plans[U.day].includes(x.id)) S.plans[U.day].push(x.id); U.picker = false; save(); render(); toast('Added ' + n);
   }
+  else if (a === 'uni') { const x = exById(U.cur); x.uni = !isUni(U.cur); U.half = null; save(); keepNote(); render(); }
   else if (a === 'logback') { U.timerEnd = 0; go('workout'); }
   else if (a === 'w-') { readW(); U.w = Math.max(0, U.w - 2.5); keepNote(); render(); }
   else if (a === 'w+') { readW(); U.w = U.w + 2.5; keepNote(); render(); }
