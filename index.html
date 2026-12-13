@@ -399,8 +399,8 @@ function vSettings() {
   <p class="muted">A new day gets its own tab in your Google Sheet the first time you push it.</p>
   <div class="lbl">Rest timer</div><div class="set-list"><div><span class="grow">Rest between sets</span><button class="step" data-act="rest-" aria-label="Shorter">−</button><b style="width:52px;text-align:center">${Math.floor(S.rest / 60)}:${String(S.rest % 60).padStart(2, '0')}</b><button class="step" data-act="rest+" aria-label="Longer">+</button></div></div>
   <div class="lbl">Google Sheet</div><div class="card"><p class="muted" style="margin-top:0">Paste the web app link and secret from the setup steps. You only do this once.</p>
-  <label class="f" for="surl">Web app link</label><input class="inp" id="surl" value="${esc(S.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off">
-  <label class="f" for="ssec">Secret</label><input class="inp" id="ssec" value="${esc(S.secret)}" autocomplete="off" autocapitalize="off">
+  <label class="f" for="surl">Web app link</label><input class="inp" id="surl" value="${esc(S.url)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <label class="f" for="ssec">Secret</label><input class="inp" id="ssec" value="${esc(S.secret)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   <div class="row" style="margin-top:10px"><button class="btn sm gh grow" data-act="test">Test connection</button><button class="btn sm grow" data-act="import" ${U.busy ? 'disabled' : ''}>${U.busy ? 'Working…' : 'Import from Google Sheet'}</button></div>
   <p class="muted" style="margin-bottom:0">${S.lastImport ? 'Last import ' + esc(S.lastImport) + '. ' : ''}Import brings in every exercise (hidden columns too), all workout history, your Macros and machine settings. It never changes the sheet. Entries you haven't pushed yet are kept.</p></div>
   <div class="lbl">Exercises &amp; machine settings</div><div class="set-list">`;
@@ -468,7 +468,7 @@ async function call(payload) {
   if (!S.url || !S.secret) throw new Error('Add your web app link and secret in Settings first.');
   const r = await fetch(S.url, {method: 'POST', body: JSON.stringify(Object.assign({secret: S.secret}, payload))});
   const j = await r.json();
-  if (!j.ok) throw new Error(j.error || 'The sheet said no');
+  if (!j.ok) throw new Error(j.error === 'Wrong secret' ? 'Wrong secret: the secret in Settings does not match SECRET in the script this link runs' : (j.error || 'The sheet said no'));
   return j;
 }
 const nowStr = () => { const d = new Date(); return d.getDate() + ' ' + MON[d.getMonth()] + ', ' + d.toTimeString().slice(0, 5); };
